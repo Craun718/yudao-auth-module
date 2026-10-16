@@ -1,0 +1,69 @@
+{
+  "name": "@yudao/auth-module-vue",
+  "version": "0.1.0",
+  "description": "Vue adapter for @yudao/auth-module",
+  "keywords": [
+    "auth",
+    "permissions",
+    "rbac",
+    "vue"
+  ],
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "build:js": "vite build",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "check": "vue-tsc --noEmit && oxlint src test vite.config.ts vitest.config.ts && vitest run && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs && publint --pack false --strict",
+    "lint": "oxlint src test vite.config.ts vitest.config.ts",
+    "lint:package": "publint --pack false --strict",
+    "prepack": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@yudao/auth-module": "^0.1.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0",
+    "vue-router": "^4.0.0 || ^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vue-router": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "oxlint": "^1.88.0",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4",
+    "happy-dom": "^21.0.1",
+    "vue": "^3.5.44",
+    "vue-router": "^5.4.0",
+    "vue-tsc": "^3.3.13"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@yudao/auth-module",
+  "version": "0.1.0",
+  "description": "Framework-agnostic frontend RBAC controller",
+  "keywords": [
+    "auth",
+    "permissions",
+    "rbac"
+  ],
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "build:js": "vite build",
+    "build:types": "tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "check": "tsc --noEmit && oxlint src test vite.config.ts vitest.config.ts && vitest run && vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs && publint --pack false --strict",
+    "lint": "oxlint src test vite.config.ts vitest.config.ts",
+    "lint:package": "publint --pack false --strict",
+    "prepack": "vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/build-types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "oxlint": "^1.88.0",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
+  }
+}

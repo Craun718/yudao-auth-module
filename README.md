@@ -6,20 +6,74 @@
 
 ## 安装
 
-核心不要求安装 Vue 或 React。按项目使用的框架安装适配器所需的 peer dependency：
+核心、React 与 Vue 适配器是三个独立包：
+
+| 包 | 源码目录 | 用途 |
+| --- | --- | --- |
+| `@yudao/auth-module` | `packages/core` | 框架无关的鉴权控制器 |
+| `@yudao/auth-module-react` | `packages/react` | React Hook，依赖核心与 React |
+| `@yudao/auth-module-vue` | `packages/vue` | Vue 插件、指令与路由守卫，依赖核心与 Vue |
+
+不限定包管理器及版本。以下命令以 pnpm 为例；消费已构建的包时，按使用的框架安装：
 
 ```sh
 # 只使用核心鉴权 API
 pnpm add @yudao/auth-module
 
 # React 项目
-pnpm add @yudao/auth-module react
+pnpm add @yudao/auth-module @yudao/auth-module-react react
 
 # Vue 项目
-pnpm add @yudao/auth-module vue
+pnpm add @yudao/auth-module @yudao/auth-module-vue vue
 ```
 
 Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript React 项目还需要按 React 版本安装对应的 `@types/react`（React 19 可用 `@types/react@^19`）。
+
+仓库根目录是工作区管理入口，库包位于 `packages/` 下。
+
+## 通过 submodule 接入
+
+以 React 宿主为例，在宿主仓库根目录添加源码：
+
+```sh
+git submodule add <本库的 Git 地址> vendor/auth-module
+```
+
+在宿主的 `pnpm-workspace.yaml` 中保留已有配置，并只加入需要的包：
+
+```yaml
+packages:
+  - 'vendor/auth-module/packages/core'
+  - 'vendor/auth-module/packages/react'
+
+linkWorkspacePackages: true
+```
+
+`linkWorkspacePackages` 让适配器通过版本范围依赖本地核心包。已有的目录通配符也应避免纳入 `vendor/auth-module/packages/vue` 或本库根目录。若使用 npm、Yarn 等工具，在宿主的 `workspaces` 中配置同样的两个目录，并使用该工具的本地 workspace 依赖方式。
+
+在实际使用本库的 React 应用的 `package.json` 中加入：
+
+```json
+{
+  "dependencies": {
+    "@yudao/auth-module": "workspace:*",
+    "@yudao/auth-module-react": "workspace:*"
+  }
+}
+```
+
+保留应用已有的 React 依赖，然后在宿主根目录执行：
+
+```sh
+pnpm install
+pnpm --filter '@yudao/auth-module-react...' run build
+```
+
+该构建命令会先构建核心，再构建 React 适配器。此接入方式不会安装本库的 Vue、Vue Router 或 `vue-tsc`。Vue 宿主将上述 `react` 目录、包名与构建过滤器替换为 `vue` 即可。
+
+新克隆的仓库及 CI 需要先执行 `git submodule update --init --recursive`。构建产物不提交到 Git，宿主构建前需要先构建选中的库包；更新 submodule 后也需重新安装、构建。
+
+## 本仓库开发
 
 本仓库本地构建与测试使用 Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`，与 Vitest 5 的要求一致：
 
@@ -28,9 +82,18 @@ pnpm install
 pnpm check
 ```
 
-`check` 脚本会依次运行类型检查、lint、测试、构建和包入口检查。
+根目录执行 `pnpm install` 会安装全部三个工作区包的开发依赖，因此会包含 Vue 工具链。React 宿主应使用上节的选择性 workspace 配置。
 
-类型检查与声明生成使用 `vue-tsc`，TypeScript 当前采用 6.x，以兼容 Vue 工具链。升级依赖时应先确认工具之间的兼容性。
+`check` 脚本按核心、React、Vue 的顺序运行各包的类型检查、lint、测试、构建和包入口检查。根脚本可通过 npm、Yarn 等包管理器调用，内部不会调用 pnpm。
+
+也可以只构建、检查指定适配器及核心：
+
+```sh
+node scripts/workspace.mjs build react
+node scripts/workspace.mjs check react
+```
+
+核心与 React 包使用 `tsc`，Vue 包使用 `vue-tsc` 完成类型检查与声明生成。TypeScript 当前采用 6.x，以兼容 Vue 工具链；`vue-tsc` 仅在 Vue 包的开发依赖中声明。升级依赖时应先确认工具之间的兼容性。
 
 ## React 接入
 
@@ -38,7 +101,7 @@ pnpm check
 
 ```tsx
 import { createAuth } from '@yudao/auth-module'
-import { useAuth } from '@yudao/auth-module/react'
+import { useAuth } from '@yudao/auth-module-react'
 
 const auth = createAuth()
 
@@ -58,7 +121,7 @@ auth.setSession({ userId: 1, roles: ['admin'], permissions: ['system:user:create
 ```ts
 import { createApp } from 'vue'
 import { createRouter } from 'vue-router'
-import { createAuthPlugin } from '@yudao/auth-module/vue'
+import { createAuthPlugin } from '@yudao/auth-module-vue'
 
 const authPlugin = createAuthPlugin()
 const app = createApp(App)

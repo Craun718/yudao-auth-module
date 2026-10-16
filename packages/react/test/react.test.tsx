@@ -1,8 +1,8 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createAuth } from '../src/index.js'
-import { useAuth } from '../src/react.js'
+import { createAuth } from '@yudao/auth-module'
+import { useAuth } from '../src/index.js'
 
 describe('React auth adapter', () => {
   let container: HTMLDivElement

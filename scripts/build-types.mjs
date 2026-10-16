@@ -1,8 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, resolve } from 'node:path'
 
-const distDirectory = fileURLToPath(new URL('../dist/', import.meta.url))
+const distDirectory = resolve('dist')
 const declarationFiles = (await readdir(distDirectory)).filter((file) => file.endsWith('.d.ts'))
 
 await Promise.all(

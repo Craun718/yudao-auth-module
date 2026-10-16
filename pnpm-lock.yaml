@@ -8,6 +8,34 @@ importers:
 
   .:
     devDependencies:
+      oxlint:
+        specifier: ^1.88.0
+        version: 1.88.0
+
+  packages/core:
+    devDependencies:
+      oxlint:
+        specifier: ^1.88.0
+        version: 1.88.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.4
+        version: 8.3.4(@types/node@26.6.5)
+      vitest:
+        specifier: ^5.0.4
+        version: 5.0.4(@types/node@26.6.5)(happy-dom@21.0.1)(vite@8.3.4(@types/node@26.6.5))
+
+  packages/react:
+    dependencies:
+      '@yudao/auth-module':
+        specifier: ^0.1.0
+        version: link:../core
+    devDependencies:
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -29,6 +57,31 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.4
+        version: 8.3.4(@types/node@26.6.5)
+      vitest:
+        specifier: ^5.0.4
+        version: 5.0.4(@types/node@26.6.5)(happy-dom@21.0.1)(vite@8.3.4(@types/node@26.6.5))
+
+  packages/vue:
+    dependencies:
+      '@yudao/auth-module':
+        specifier: ^0.1.0
+        version: link:../core
+    devDependencies:
+      happy-dom:
+        specifier: ^21.0.1
+        version: 21.0.1
+      oxlint:
+        specifier: ^1.88.0
+        version: 1.88.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

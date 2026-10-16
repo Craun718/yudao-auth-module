@@ -8,7 +8,7 @@ import {
   withDirectives
 } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createAuthPlugin, useAuth } from '../src/vue.js'
+import { createAuthPlugin, useAuth } from '../src/index.js'
 
 const mountedApps: Array<{ unmount: () => void; container: HTMLDivElement }> = []
 

@@ -1,99 +1,24 @@
 {
-  "name": "@yudao/auth-module",
+  "name": "@yudao/auth-module-workspace",
   "version": "0.1.0",
-  "description": "Framework-agnostic frontend RBAC auth module with Vue and React adapters",
-  "keywords": [
-    "auth",
-    "permissions",
-    "rbac",
-    "react",
-    "vue"
-  ],
-  "license": "UNLICENSED",
   "private": true,
-  "sideEffects": false,
   "type": "module",
+  "license": "UNLICENSED",
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
-  "files": [
-    "dist"
+  "workspaces": [
+    "packages/*"
   ],
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    },
-    "./vue": {
-      "import": {
-        "types": "./dist/vue.d.ts",
-        "default": "./dist/vue.js"
-      },
-      "require": {
-        "types": "./dist/vue.d.cts",
-        "default": "./dist/vue.cjs"
-      }
-    },
-    "./react": {
-      "import": {
-        "types": "./dist/react.d.ts",
-        "default": "./dist/react.js"
-      },
-      "require": {
-        "types": "./dist/react.d.cts",
-        "default": "./dist/react.cjs"
-      }
-    }
-  },
   "scripts": {
-    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
-    "build:js": "vite build",
-    "build:types": "vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
-    "check": "vue-tsc --noEmit && oxlint src test scripts vite.config.ts vitest.config.ts && vitest run && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs && publint --pack false --strict",
-    "lint": "oxlint src test scripts vite.config.ts vitest.config.ts",
-    "lint:package": "publint --pack false --strict",
-    "prepack": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
-    "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit"
-  },
-  "peerDependencies": {
-    "react": ">=18.0.0",
-    "vue": "^3.3.0",
-    "vue-router": "^4.0.0 || ^5.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "vue": {
-      "optional": true
-    },
-    "vue-router": {
-      "optional": true
-    }
+    "build": "node scripts/workspace.mjs build",
+    "check": "node scripts/workspace.mjs check",
+    "test": "node scripts/workspace.mjs test",
+    "typecheck": "node scripts/workspace.mjs typecheck",
+    "lint": "node scripts/workspace.mjs lint",
+    "lint:package": "node scripts/workspace.mjs lint:package"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "happy-dom": "^21.0.1",
-    "oxlint": "^1.88.0",
-    "publint": "^0.3.25",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.4",
-    "vitest": "^5.0.4",
-    "vue": "^3.5.44",
-    "vue-router": "^5.4.0",
-    "vue-tsc": "^3.3.13"
+    "oxlint": "^1.88.0"
   }
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AuthController, AuthSession } from './types.js'
+import type { AuthController, AuthSession } from '@yudao/auth-module'
 
 export type ReactAuthController = Omit<AuthController, 'session'> & { readonly session: AuthSession | null }
 
