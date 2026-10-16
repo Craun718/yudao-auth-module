@@ -33,11 +33,21 @@ Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript 
 
 ## 通过 submodule 接入
 
-以 React 宿主为例，在宿主仓库根目录添加源码：
+三种包管理器的 Git 操作相同。以 React 宿主为例，在宿主仓库根目录添加源码：
 
 ```sh
 git submodule add <本库的 Git 地址> vendor/auth-module
 ```
+
+安装、构建均从宿主仓库根目录执行，由宿主管理并提交自己的 lockfile。保留宿主已有的 workspace 配置和应用的 React 依赖，只加入本库的 `core` 与 `react` 两个包。目录通配符也应避免纳入 `vendor/auth-module/packages/vue` 或本库根目录。
+
+| 包管理器 | workspace 配置位置 | 应用引用本地包的写法 | 宿主锁文件 |
+| --- | --- | --- | --- |
+| pnpm | `pnpm-workspace.yaml` | `workspace:*` | `pnpm-lock.yaml` |
+| npm | 根 `package.json` 的 `workspaces` | 普通版本范围，如 `^0.1.0` | `package-lock.json` |
+| Yarn 2+ | 根 `package.json` 的 `workspaces` | `workspace:*` | `yarn.lock` |
+
+### pnpm
 
 在宿主的 `pnpm-workspace.yaml` 中保留已有配置，并只加入需要的包：
 
@@ -49,7 +59,7 @@ packages:
 linkWorkspacePackages: true
 ```
 
-`linkWorkspacePackages` 让适配器通过版本范围依赖本地核心包。已有的目录通配符也应避免纳入 `vendor/auth-module/packages/vue` 或本库根目录。若使用 npm、Yarn 等工具，在宿主的 `workspaces` 中配置同样的两个目录，并使用该工具的本地 workspace 依赖方式。
+`linkWorkspacePackages` 让适配器通过其声明的 `^0.1.0` 版本范围依赖本地核心包。当前本库包版本为 `0.1.0`。
 
 在实际使用本库的 React 应用的 `package.json` 中加入：
 
@@ -62,14 +72,74 @@ linkWorkspacePackages: true
 }
 ```
 
-保留应用已有的 React 依赖，然后在宿主根目录执行：
+在宿主根目录执行：
 
 ```sh
 pnpm install
 pnpm --filter '@yudao/auth-module-react...' run build
 ```
 
-该构建命令会先构建核心，再构建 React 适配器。此接入方式不会安装本库的 Vue、Vue Router 或 `vue-tsc`。Vue 宿主将上述 `react` 目录、包名与构建过滤器替换为 `vue` 即可。
+过滤器末尾的 `...` 选中 React 包及其工作区依赖，构建时先构建核心，再构建 React 适配器。详见 [pnpm workspaces](https://pnpm.io/workspaces) 和 [过滤规则](https://pnpm.io/filtering)。
+
+### npm
+
+在宿主根 `package.json` 的 `workspaces` 中加入以下目录，保留已有项：
+
+```json
+{
+  "private": true,
+  "workspaces": [
+    "vendor/auth-module/packages/core",
+    "vendor/auth-module/packages/react"
+  ]
+}
+```
+
+在实际使用本库的 React 应用的 `package.json` 中声明与本地包版本匹配的范围：
+
+```json
+{
+  "dependencies": {
+    "@yudao/auth-module": "^0.1.0",
+    "@yudao/auth-module-react": "^0.1.0"
+  }
+}
+```
+
+在宿主根目录安装并依次构建：
+
+```sh
+npm install
+npm run build --workspace=@yudao/auth-module
+npm run build --workspace=@yudao/auth-module-react
+```
+
+npm 会链接匹配的本地 workspace。这里显式先构建核心、再构建 React 包；`npm run build --workspaces` 按 workspace 配置顺序运行，不会按依赖关系自动排序。详见 [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/)。
+
+### Yarn
+
+在宿主根 `package.json` 的 `workspaces` 中加入与 npm 示例相同的两个目录，并保留已有项。Yarn 2+ 的应用依赖可使用 `workspace:*`：
+
+```json
+{
+  "dependencies": {
+    "@yudao/auth-module": "workspace:*",
+    "@yudao/auth-module-react": "workspace:*"
+  }
+}
+```
+
+在宿主根目录安装并依次构建：
+
+```sh
+yarn install
+yarn workspace @yudao/auth-module run build
+yarn workspace @yudao/auth-module-react run build
+```
+
+Yarn 1 使用 npm 示例中的普通版本范围；上述逐包构建命令保持一致。详见 [Yarn workspaces](https://yarnpkg.com/features/workspaces) 和 [Yarn 1 workspaces](https://classic.yarnpkg.com/lang/en/docs/workspaces/)。
+
+以上三种方式只纳入核心与 React 包时，都不会因为本库安装 Vue、Vue Router 或 `vue-tsc`。Vue 宿主将示例中的 `react` 目录、适配器包名和构建命令替换为 `vue` 即可，并保留应用自己的 Vue 依赖。
 
 新克隆的仓库及 CI 需要先执行 `git submodule update --init --recursive`。构建产物不提交到 Git，宿主构建前需要先构建选中的库包；更新 submodule 后也需重新安装、构建。
 
