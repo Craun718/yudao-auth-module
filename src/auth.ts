@@ -1,7 +1,15 @@
-import type { AuthController, AuthOptions, AuthSession, MatchMode, PermissionValue } from './types'
+import type { AuthController, AuthOptions, AuthSession, MatchMode, PermissionValue } from './types.js'
 
 function asList(value: PermissionValue): readonly string[] {
   return typeof value === 'string' ? [value] : value
+}
+
+function readMetaValue(meta: Record<string, unknown>, key: string): PermissionValue | undefined {
+  const value = meta[key]
+  if (value === undefined) return undefined
+  if (typeof value === 'string') return value
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value
+  throw new TypeError(`Route meta "${key}" must be a string or an array of strings`)
 }
 
 export function createAuth(options: AuthOptions = {}): AuthController {
@@ -17,6 +25,14 @@ export function createAuth(options: AuthOptions = {}): AuthController {
     return mode === 'every' ? wanted.every(has) : wanted.some(has)
   }
 
+  const hasPermission = (value: PermissionValue, mode: MatchMode = 'some') =>
+    match(state?.permissions ?? [], value, mode, wildcardPermission)
+
+  const hasRole = (value: PermissionValue, mode: MatchMode = 'some') => {
+    const roles = state?.roles ?? []
+    return roles.includes(superRole) || match(roles, value, mode)
+  }
+
   return {
     get session() { return state },
     getSnapshot: () => state,
@@ -28,18 +44,13 @@ export function createAuth(options: AuthOptions = {}): AuthController {
       state = copySession(session)
       listeners.forEach((listener) => listener())
     },
-    hasPermission(value, mode = 'some') {
-      return match(state?.permissions ?? [], value, mode, wildcardPermission)
-    },
-    hasRole(value, mode = 'some') {
-      const roles = state?.roles ?? []
-      return roles.includes(superRole) || match(roles, value, mode)
-    },
+    hasPermission,
+    hasRole,
     canAccess(route) {
       const meta = route.meta ?? {}
-      const permission = meta.permissions as PermissionValue | undefined
-      const roles = meta.roles as PermissionValue | undefined
-      return (!permission || this.hasPermission(permission)) && (!roles || this.hasRole(roles))
+      const permission = readMetaValue(meta, 'permissions')
+      const roles = readMetaValue(meta, 'roles')
+      return (!permission || hasPermission(permission)) && (!roles || hasRole(roles))
     }
   }
 }

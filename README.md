@@ -25,8 +25,10 @@ Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript 
 
 ```sh
 pnpm install
-pnpm build
+pnpm check
 ```
+
+`pnpm check` 会依次运行类型检查、lint、测试和构建。
 
 ## React 接入
 
