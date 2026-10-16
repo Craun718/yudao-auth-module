@@ -21,14 +21,14 @@ pnpm add @yudao/auth-module vue
 
 Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript React 项目还需要按 React 版本安装对应的 `@types/react`（React 19 可用 `@types/react@^19`）。
 
-本仓库本地构建：
+本仓库本地构建与测试使用 Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`，与 Vitest 5 的要求一致：
 
 ```sh
 pnpm install
 pnpm check
 ```
 
-`pnpm check` 会依次运行类型检查、lint、测试和构建。
+`check` 脚本会依次运行类型检查、lint、测试、构建和包入口检查。
 
 ## React 接入
 
