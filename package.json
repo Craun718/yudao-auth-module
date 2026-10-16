@@ -1,7 +1,7 @@
 {
   "name": "@yudao/auth-module",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "type": "module",
   "files": ["dist"],
   "main": "./dist/index.cjs",
