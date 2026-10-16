@@ -4,17 +4,28 @@
 
 > 该模块的前端判断用于控制导航和界面显示。服务端必须独立校验每个受保护的 API。
 
-## 安装与启动
+## 安装
+
+核心不要求安装 Vue 或 React。按项目使用的框架安装适配器所需的 peer dependency：
+
+```sh
+# 只使用核心鉴权 API
+pnpm add @yudao/auth-module
+
+# React 项目
+pnpm add @yudao/auth-module react
+
+# Vue 项目
+pnpm add @yudao/auth-module vue
+```
+
+Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript React 项目还需要按 React 版本安装对应的 `@types/react`（React 19 可用 `@types/react@^19`）。
+
+本仓库本地构建：
 
 ```sh
 pnpm install
 pnpm build
-```
-
-作为本地依赖接入另一个项目：
-
-```sh
-pnpm add ../auth-module
 ```
 
 ## React 接入
