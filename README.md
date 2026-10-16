@@ -30,6 +30,8 @@ pnpm check
 
 `check` 脚本会依次运行类型检查、lint、测试、构建和包入口检查。
 
+类型检查与声明生成使用 `vue-tsc`，TypeScript 当前采用 6.x，以兼容 Vue 工具链。升级依赖时应先确认工具之间的兼容性。
+
 ## React 接入
 
 核心控制器不依赖框架，React 组件通过 `useAuth(auth)` 订阅会话更新：

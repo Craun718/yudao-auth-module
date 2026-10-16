@@ -55,15 +55,15 @@
     }
   },
   "scripts": {
-    "build": "vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
+    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
     "build:js": "vite build",
-    "build:types": "tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
-    "check": "tsc --noEmit && oxlint src test scripts vite.config.ts vitest.config.ts && vitest run && vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs && publint --pack false --strict",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
+    "check": "vue-tsc --noEmit && oxlint src test scripts vite.config.ts vitest.config.ts && vitest run && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs && publint --pack false --strict",
     "lint": "oxlint src test scripts vite.config.ts vitest.config.ts",
     "lint:package": "publint --pack false --strict",
-    "prepack": "vite build && tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
+    "prepack": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node scripts/build-types.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -89,10 +89,11 @@
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.4",
     "vue": "^3.5.44",
-    "vue-router": "^5.4.0"
+    "vue-router": "^5.4.0",
+    "vue-tsc": "^3.3.13"
   }
 }
