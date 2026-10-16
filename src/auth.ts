@@ -1,4 +1,3 @@
-import { readonly, shallowRef } from 'vue'
 import type { AuthController, AuthOptions, AuthSession, MatchMode, PermissionValue } from './types'
 
 function asList(value: PermissionValue): readonly string[] {
@@ -8,7 +7,8 @@ function asList(value: PermissionValue): readonly string[] {
 export function createAuth(options: AuthOptions = {}): AuthController {
   const wildcardPermission = options.wildcardPermission ?? '*:*:*'
   const superRole = options.superRole ?? 'super_admin'
-  const state = shallowRef<AuthSession | null>(options.initialSession ?? null)
+  let state: AuthSession | null = copySession(options.initialSession ?? null)
+  const listeners = new Set<() => void>()
 
   const match = (owned: readonly string[], required: PermissionValue, mode: MatchMode, wildcard?: string) => {
     const wanted = asList(required)
@@ -18,17 +18,21 @@ export function createAuth(options: AuthOptions = {}): AuthController {
   }
 
   return {
-    session: readonly(state),
+    get session() { return state },
+    getSnapshot: () => state,
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
     setSession(session) {
-      state.value = session
-        ? { userId: session.userId, roles: [...session.roles], permissions: [...session.permissions] }
-        : null
+      state = copySession(session)
+      listeners.forEach((listener) => listener())
     },
     hasPermission(value, mode = 'some') {
-      return match(state.value?.permissions ?? [], value, mode, wildcardPermission)
+      return match(state?.permissions ?? [], value, mode, wildcardPermission)
     },
     hasRole(value, mode = 'some') {
-      const roles = state.value?.roles ?? []
+      const roles = state?.roles ?? []
       return roles.includes(superRole) || match(roles, value, mode)
     },
     canAccess(route) {
@@ -38,4 +42,10 @@ export function createAuth(options: AuthOptions = {}): AuthController {
       return (!permission || this.hasPermission(permission)) && (!roles || this.hasRole(roles))
     }
   }
+}
+
+function copySession(session: AuthSession | null): AuthSession | null {
+  return session
+    ? { userId: session.userId, roles: [...session.roles], permissions: [...session.permissions] }
+    : null
 }

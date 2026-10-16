@@ -1,8 +1,11 @@
 import type { App, DirectiveBinding, InjectionKey } from 'vue'
-import { inject } from 'vue'
+import { customRef, inject, onScopeDispose } from 'vue'
+import type { ComputedRef } from 'vue'
 import type { Router } from 'vue-router'
 import { createAuth } from './auth'
-import type { AuthController, AuthPluginOptions, PermissionValue } from './types'
+import type { AuthController, AuthPluginOptions, AuthSession, PermissionValue } from './types'
+
+export type VueAuthController = Omit<AuthController, 'session'> & { readonly session: ComputedRef<AuthSession | null> }
 
 export const authKey: InjectionKey<AuthController> = Symbol('auth-module')
 
@@ -49,8 +52,18 @@ export function createAuthPlugin(options: AuthPluginOptions = {}) {
   }
 }
 
-export function useAuth(): AuthController {
+export function useAuth(): VueAuthController {
   const auth = inject(authKey)
   if (!auth) throw new Error('Auth module is not installed. Call app.use(authPlugin).')
-  return auth
+  const session = customRef<AuthSession | null>((track, trigger) => {
+    const unsubscribe = auth.subscribe(trigger)
+    onScopeDispose(unsubscribe)
+    return {
+      get() { track(); return auth.session },
+      set() { throw new Error('Auth session is read-only. Use setSession().') }
+    }
+  })
+  return Object.assign(Object.create(auth) as VueAuthController, {
+    session
+  })
 }

@@ -16,7 +16,9 @@ export type PermissionValue = string | readonly string[]
 export type MatchMode = 'some' | 'every'
 
 export type AuthController = {
-  readonly session: Readonly<import('vue').Ref<AuthSession | null>>
+  readonly session: AuthSession | null
+  subscribe(listener: () => void): () => void
+  getSnapshot(): AuthSession | null
   setSession(session: AuthSession | null): void
   hasPermission(value: PermissionValue, mode?: MatchMode): boolean
   hasRole(value: PermissionValue, mode?: MatchMode): boolean

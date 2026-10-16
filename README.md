@@ -1,6 +1,6 @@
 # @yudao/auth-module
 
-Vue 3 前端 RBAC 鉴权模块，负责管理当前会话的角色/权限，并提供统一的权限判断、模板指令和 Vue Router 守卫。登录、token 存储/刷新和后端 API 由宿主应用提供，通过 `setSession` 把已认证用户的权限快照交给本模块。
+框架无关的前端 RBAC 鉴权模块，负责管理当前会话的角色/权限，并为 Vue 3 和 React 提供适配。登录、token 存储/刷新和后端 API 由宿主应用提供，通过 `setSession` 把已认证用户的权限快照交给本模块。
 
 > 该模块的前端判断用于控制导航和界面显示。服务端必须独立校验每个受保护的 API。
 
@@ -17,12 +17,33 @@ pnpm build
 pnpm add ../auth-module
 ```
 
-## 接入
+## React 接入
+
+核心控制器不依赖框架，React 组件通过 `useAuth(auth)` 订阅会话更新：
+
+```tsx
+import { createAuth } from '@yudao/auth-module'
+import { useAuth } from '@yudao/auth-module/react'
+
+const auth = createAuth()
+
+function CreateUserButton() {
+  const currentAuth = useAuth(auth)
+  return currentAuth.hasPermission('system:user:create')
+    ? <button>新建用户</button>
+    : null
+}
+
+// 登录成功后更新，所有订阅此控制器的组件会重新渲染
+auth.setSession({ userId: 1, roles: ['admin'], permissions: ['system:user:create'] })
+```
+
+## Vue 接入
 
 ```ts
 import { createApp } from 'vue'
 import { createRouter } from 'vue-router'
-import { createAuthPlugin } from '@yudao/auth-module'
+import { createAuthPlugin } from '@yudao/auth-module/vue'
 
 const authPlugin = createAuthPlugin()
 const app = createApp(App)
