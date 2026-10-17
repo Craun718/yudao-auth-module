@@ -1,5 +1,5 @@
 {
-  "name": "@yudao/auth-module",
+  "name": "@craun718/yudao-auth-module",
   "version": "0.1.0",
   "description": "Framework-agnostic frontend RBAC controller",
   "keywords": [
@@ -7,7 +7,7 @@
     "permissions",
     "rbac"
   ],
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "sideEffects": false,
   "type": "module",
   "engines": {

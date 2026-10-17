@@ -1,8 +1,8 @@
 import type { App, ComputedRef, Directive, DirectiveBinding, InjectionKey } from 'vue'
 import { computed, getCurrentScope, inject, onScopeDispose, shallowRef } from 'vue'
 import type { Router } from 'vue-router'
-import { createAuth } from '@yudao/auth-module'
-import type { AuthController, AuthPluginOptions, AuthSession, PermissionValue } from '@yudao/auth-module'
+import { createAuth } from '@craun718/yudao-auth-module'
+import type { AuthController, AuthPluginOptions, AuthSession, PermissionValue } from '@craun718/yudao-auth-module'
 
 export type VueAuthController = Omit<AuthController, 'session'> & { readonly session: ComputedRef<AuthSession | null> }
 

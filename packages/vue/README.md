@@ -1,9 +1,9 @@
-# @yudao/auth-module-vue
+# @craun718/yudao-auth-module-vue
 
-Vue 3 鉴权插件、权限指令与可选的 Vue Router 守卫，依赖 `@yudao/auth-module` 核心包。
+Vue 3 鉴权插件、权限指令与可选的 Vue Router 守卫，依赖 `@craun718/yudao-auth-module` 核心包。
 
 ```ts
-import { createAuthPlugin } from '@yudao/auth-module-vue'
+import { createAuthPlugin } from '@craun718/yudao-auth-module-vue'
 
 const plugin = createAuthPlugin()
 app.use(plugin)

@@ -1,4 +1,4 @@
-# @yudao/auth-module
+# @craun718/yudao-auth-module
 
 框架无关的前端 RBAC 鉴权模块，负责管理当前会话的角色/权限，并为 Vue 3 和 React 提供适配。登录、token 存储/刷新和后端 API 由宿主应用提供，通过 `setSession` 把已认证用户的权限快照交给本模块。
 
@@ -10,21 +10,21 @@
 
 | 包 | 源码目录 | 用途 |
 | --- | --- | --- |
-| `@yudao/auth-module` | `packages/core` | 框架无关的鉴权控制器 |
-| `@yudao/auth-module-react` | `packages/react` | React Hook，依赖核心与 React |
-| `@yudao/auth-module-vue` | `packages/vue` | Vue 插件、指令与路由守卫，依赖核心与 Vue |
+| `@craun718/yudao-auth-module` | `packages/core` | 框架无关的鉴权控制器 |
+| `@craun718/yudao-auth-module-react` | `packages/react` | React Hook，依赖核心与 React |
+| `@craun718/yudao-auth-module-vue` | `packages/vue` | Vue 插件、指令与路由守卫，依赖核心与 Vue |
 
 不限定包管理器及版本。以下命令以 pnpm 为例；消费已构建的包时，按使用的框架安装：
 
 ```sh
 # 只使用核心鉴权 API
-pnpm add @yudao/auth-module
+pnpm add @craun718/yudao-auth-module
 
 # React 项目
-pnpm add @yudao/auth-module @yudao/auth-module-react react
+pnpm add @craun718/yudao-auth-module @craun718/yudao-auth-module-react react
 
 # Vue 项目
-pnpm add @yudao/auth-module @yudao/auth-module-vue vue
+pnpm add @craun718/yudao-auth-module @craun718/yudao-auth-module-vue vue
 ```
 
 Vue Router 守卫是可选能力，使用时再安装 `vue-router`。TypeScript React 项目还需要按 React 版本安装对应的 `@types/react`（React 19 可用 `@types/react@^19`）。
@@ -66,8 +66,8 @@ linkWorkspacePackages: true
 ```json
 {
   "dependencies": {
-    "@yudao/auth-module": "workspace:*",
-    "@yudao/auth-module-react": "workspace:*"
+    "@craun718/yudao-auth-module": "workspace:*",
+    "@craun718/yudao-auth-module-react": "workspace:*"
   }
 }
 ```
@@ -76,7 +76,7 @@ linkWorkspacePackages: true
 
 ```sh
 pnpm install
-pnpm --filter '@yudao/auth-module-react...' run build
+pnpm --filter '@craun718/yudao-auth-module-react...' run build
 ```
 
 过滤器末尾的 `...` 选中 React 包及其工作区依赖，构建时先构建核心，再构建 React 适配器。详见 [pnpm workspaces](https://pnpm.io/workspaces) 和 [过滤规则](https://pnpm.io/filtering)。
@@ -100,8 +100,8 @@ pnpm --filter '@yudao/auth-module-react...' run build
 ```json
 {
   "dependencies": {
-    "@yudao/auth-module": "^0.1.0",
-    "@yudao/auth-module-react": "^0.1.0"
+    "@craun718/yudao-auth-module": "^0.1.0",
+    "@craun718/yudao-auth-module-react": "^0.1.0"
   }
 }
 ```
@@ -110,8 +110,8 @@ pnpm --filter '@yudao/auth-module-react...' run build
 
 ```sh
 npm install
-npm run build --workspace=@yudao/auth-module
-npm run build --workspace=@yudao/auth-module-react
+npm run build --workspace=@craun718/yudao-auth-module
+npm run build --workspace=@craun718/yudao-auth-module-react
 ```
 
 npm 会链接匹配的本地 workspace。这里显式先构建核心、再构建 React 包；`npm run build --workspaces` 按 workspace 配置顺序运行，不会按依赖关系自动排序。详见 [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/)。
@@ -123,8 +123,8 @@ npm 会链接匹配的本地 workspace。这里显式先构建核心、再构建
 ```json
 {
   "dependencies": {
-    "@yudao/auth-module": "workspace:*",
-    "@yudao/auth-module-react": "workspace:*"
+    "@craun718/yudao-auth-module": "workspace:*",
+    "@craun718/yudao-auth-module-react": "workspace:*"
   }
 }
 ```
@@ -133,8 +133,8 @@ npm 会链接匹配的本地 workspace。这里显式先构建核心、再构建
 
 ```sh
 yarn install
-yarn workspace @yudao/auth-module run build
-yarn workspace @yudao/auth-module-react run build
+yarn workspace @craun718/yudao-auth-module run build
+yarn workspace @craun718/yudao-auth-module-react run build
 ```
 
 Yarn 1 使用 npm 示例中的普通版本范围；上述逐包构建命令保持一致。详见 [Yarn workspaces](https://yarnpkg.com/features/workspaces) 和 [Yarn 1 workspaces](https://classic.yarnpkg.com/lang/en/docs/workspaces/)。
@@ -165,13 +165,29 @@ node scripts/workspace.mjs check react
 
 核心与 React 包使用 `tsc`，Vue 包使用 `vue-tsc` 完成类型检查与声明生成。TypeScript 当前采用 6.x，以兼容 Vue 工具链；`vue-tsc` 仅在 Vue 包的开发依赖中声明。升级依赖时应先确认工具之间的兼容性。
 
+## CI 与发版
+
+GitHub Actions 在每次 push 和 pull request 时，使用 Node.js 22、24、26 分别运行 `pnpm check`，覆盖三个包的类型检查、lint、测试、构建和包入口检查。CI 固定使用 pnpm 11.25.0，并通过 `--frozen-lockfile` 安装依赖。
+
+推送 `v<版本号>` 格式的 tag（如 `v0.1.0`）会在全部检查通过后自动创建 GitHub Release，生成发布说明，并附上核心、React、Vue 三个包的 `.tgz` 文件和 `SHA256SUMS` 校验文件。`v0.2.0-rc.1` 等预发布 tag 会创建 GitHub prerelease。
+
+发版前同步修改根目录及三个包的 `package.json` 版本号，并更新适配器对核心包的依赖范围、锁文件及文档中的版本示例。tag 必须与四个 `package.json` 的版本一致，否则 CI 会阻止发版。先提交版本变更，再执行：
+
+```sh
+node scripts/check-release.mjs v0.1.0
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin v0.1.0
+```
+
+Release 使用 GitHub Actions 自带的 `GITHUB_TOKEN`，无需额外配置发布密钥。当前流程发布到 GitHub Release；npm registry 发布需单独配置。
+
 ## React 接入
 
 核心控制器不依赖框架，React 组件通过 `useAuth(auth)` 订阅会话更新：
 
 ```tsx
-import { createAuth } from '@yudao/auth-module'
-import { useAuth } from '@yudao/auth-module-react'
+import { createAuth } from '@craun718/yudao-auth-module'
+import { useAuth } from '@craun718/yudao-auth-module-react'
 
 const auth = createAuth()
 
@@ -191,7 +207,7 @@ auth.setSession({ userId: 1, roles: ['admin'], permissions: ['system:user:create
 ```ts
 import { createApp } from 'vue'
 import { createRouter } from 'vue-router'
-import { createAuthPlugin } from '@yudao/auth-module-vue'
+import { createAuthPlugin } from '@craun718/yudao-auth-module-vue'
 
 const authPlugin = createAuthPlugin()
 const app = createApp(App)
@@ -235,3 +251,7 @@ authPlugin.auth.setSession({
 - 默认 `*:*:*` 拥有全部权限，`super_admin` 满足全部角色检查，可在创建插件时覆盖。
 
 本模块不发起网络请求、不负责认证协议、租户隔离、权限分配 UI 或后端授权规则。宿主负责将登录态与后端用户权限映射为 `AuthSession`。
+
+## 许可证
+
+本项目采用 [Apache License 2.0](./LICENSE)。各包的 `license` 字段为 `Apache-2.0`，通过 pnpm 打包时会包含根目录的许可证全文。

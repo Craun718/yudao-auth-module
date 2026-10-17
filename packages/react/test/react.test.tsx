@@ -1,7 +1,7 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createAuth } from '@yudao/auth-module'
+import { createAuth } from '@craun718/yudao-auth-module'
 import { useAuth } from '../src/index.js'
 
 describe('React auth adapter', () => {

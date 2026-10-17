@@ -9,7 +9,7 @@ export default defineConfig({
       fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`
     },
     rolldownOptions: {
-      external: ['@yudao/auth-module','vue','vue-router']
+      external: ['@craun718/yudao-auth-module','vue','vue-router']
     }
   }
 })

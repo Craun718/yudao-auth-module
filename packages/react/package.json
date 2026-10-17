@@ -1,14 +1,14 @@
 {
-  "name": "@yudao/auth-module-react",
+  "name": "@craun718/yudao-auth-module-react",
   "version": "0.1.0",
-  "description": "React adapter for @yudao/auth-module",
+  "description": "React adapter for @craun718/yudao-auth-module",
   "keywords": [
     "auth",
     "permissions",
     "rbac",
     "react"
   ],
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "sideEffects": false,
   "type": "module",
   "engines": {
@@ -44,7 +44,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@yudao/auth-module": "^0.1.0"
+    "@craun718/yudao-auth-module": "^0.1.0"
   },
   "peerDependencies": {
     "react": ">=18.0.0"

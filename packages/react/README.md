@@ -1,10 +1,10 @@
-# @yudao/auth-module-react
+# @craun718/yudao-auth-module-react
 
-React 18+ 鉴权 Hook，依赖 `@yudao/auth-module` 核心包。开发与构建本包无需 Vue 或 `vue-tsc`。
+React 18+ 鉴权 Hook，依赖 `@craun718/yudao-auth-module` 核心包。开发与构建本包无需 Vue 或 `vue-tsc`。
 
 ```tsx
-import { createAuth } from '@yudao/auth-module'
-import { useAuth } from '@yudao/auth-module-react'
+import { createAuth } from '@craun718/yudao-auth-module'
+import { useAuth } from '@craun718/yudao-auth-module-react'
 
 const auth = createAuth()
 

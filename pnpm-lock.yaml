@@ -32,7 +32,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@yudao/auth-module':
+      '@craun718/yudao-auth-module':
         specifier: ^0.1.0
         version: link:../core
     devDependencies:
@@ -69,7 +69,7 @@ importers:
 
   packages/vue:
     dependencies:
-      '@yudao/auth-module':
+      '@craun718/yudao-auth-module':
         specifier: ^0.1.0
         version: link:../core
     devDependencies:

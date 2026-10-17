@@ -9,7 +9,7 @@ export default defineConfig({
       fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`
     },
     rolldownOptions: {
-      external: ['@yudao/auth-module','react']
+      external: ['@craun718/yudao-auth-module','react']
     }
   }
 })
